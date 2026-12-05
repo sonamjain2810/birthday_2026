@@ -1,5 +1,6 @@
 // Package Name : top.latest.birthday.wishes.shayari.quotes.messages.images.gif.videos.creator
 import 'dart:async';
+import 'BirthdayPoemScreen.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:birthday_2026/utils/pass_data_between_screens.dart';
 import 'package:flutter/material.dart';
@@ -34,18 +35,27 @@ class _HomePageState extends State<HomePage>
   @override
   void initState() {
     super.initState();
-    WidgetsFlutterBinding.ensureInitialized().addPostFrameCallback(
-      (_) => initPlugin(),
-    );
 
+    // Hook up singletons synchronously.
     projectManager.listener = this;
-
     adManager.adListener = this;
-
     projectManager.startApp();
 
-    adManager.loadAdsInAdManager();
-    loadBannerAd();
+    // ATT + MobileAds must run AFTER the first frame or iOS silently denies
+    // the ATT prompt and ads crash in release mode on real devices.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        await initPlugin();
+      } catch (e) {
+        debugPrint('ATT init failed: $e');
+      }
+      try {
+        adManager.loadAdsInAdManager();
+        loadBannerAd();
+      } catch (e) {
+        debugPrint('Ad manager init failed: $e');
+      }
+    });
   }
 
   void loadBannerAd() {
@@ -215,6 +225,20 @@ class _HomePageState extends State<HomePage>
               child: AdWidget(ad: _bannerAd!),
             ),
       drawer: MyDrawer(),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const BirthdayPoemScreen(),
+            ),
+          );
+        },
+        icon: const Icon(Icons.auto_awesome),
+        label: const Text('AI Wish'),
+        backgroundColor: const Color(0xFFAB47BC),
+        foregroundColor: Colors.white,
+      ),
     );
   }
 
